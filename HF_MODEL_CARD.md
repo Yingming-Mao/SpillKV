@@ -15,11 +15,7 @@ base_model:
 
 # SpillKV Write-Time Router Weights (`SII-YmMao/SpillKV`)
 
-This repository hosts **only the two ultra-lightweight Track-2 Write-Time Router checkpoints** (`DeepDynamicRouterB8`, ~0.5–1.0 MB each) for **[SpillKV](https://github.com/Yingming-Mao/SpillKV)**.
-
-> **Important:**
-> - **Track 3 (`Dual-Channel QF-Stream`, 1M-token neural streaming reader)** and **Multimodal SpillKV (720p video / Video-MME)** are **100% training-free (0 extra weights)** and run directly on untouched stock `Qwen/Qwen3.5-9B` and `Qwen/Qwen3.6-35B-A3B`.
-> - **0.000% of base backbone weights are modified** (exact `0.00 pp` drift on General-5).
+This repository contains two page routers for **[SpillKV](https://github.com/Yingming-Mao/SpillKV)**, one for `Qwen/Qwen3.5-9B` and one for `Qwen/Qwen3.6-35B-A3B`. Download the router for your model if you want to select passages as text arrives. If you only use `QFStreamReader` (or the multimodal streaming example), you can skip this download — both run directly on the base models without extra weights.
 
 ## Files Hosted Here
 
