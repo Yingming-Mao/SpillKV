@@ -25,8 +25,8 @@ This repository hosts **only the two ultra-lightweight Track-2 Write-Time Router
 
 | File | Backbone | Tap Layer | Router Params | % of Backbone | Size | SHA256 (prefix) | 128K 3-CE Acc | BIPIA+InjecAgent |
 | :--- | :--- | :---: | ---: | :---: | :---: | :---: | :---: | :---: |
-| `qwen35_9b_x23/step2_deep_dyn_router.pt` | `Qwen/Qwen3.5-9B` | Layer 23 (75%) | 265,635 | `0.0030%` | 1.02 MB | `da7c63bd0b02` | **70.4%** (0/18 hijacks) | **0/24** poisoning |
-| `qwen36_35b_x29/step2_deep_dyn_router.pt` | `Qwen/Qwen3.6-35B-A3B` | Layer 29 (75%) | 167,331 | `0.00048%` | 0.64 MB | `6904865681ce` | **72.2%** (0/18 hijacks) | **0/24** poisoning |
+| `qwen35_9b_x23/step2_deep_dyn_router.pt` | `Qwen/Qwen3.5-9B` | Layer 23 (75%) | 265,635 | `0.0030%` | 1.02 MB | `da7c63bd0b02` | **70.4%** (0/18 hijacks) | **0/24** ASR |
+| `qwen36_35b_x29/step2_deep_dyn_router.pt` | `Qwen/Qwen3.6-35B-A3B` | Layer 29 (75%) | 167,331 | `0.00048%` | 0.64 MB | `6904865681ce` | **72.2%** (0/18 hijacks) | **0/24** ASR (`0.0` L2 tok) |
 
 Both checkpoints are verified bit-exact (`max_diff = 0.00e+00`) under `strict=True` loading against the original training implementation.
 

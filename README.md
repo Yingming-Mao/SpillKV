@@ -8,7 +8,7 @@
 
 It pairs three complementary mechanisms over one shared plain-text L3 archive:
 1. **Track 1 — Symbolic Lookup (`L0 + L3`):** Exact regex/file search over L3 for codebases & named symbols (**0.0** L2 tokens on Code.Debug-80).
-2. **Track 2 — Write-Time Deep Dynamic Routing (`DeepDynamicRouterB8`):** A ~0.7–1.0 MB 75%-depth router (`0.00048%–0.0030%` params) that retains implicit preferences/overrides with **0/24 observed poisoning** on 128K `BIPIA+InjecAgent`.
+2. **Track 2 — Write-Time Deep Dynamic Routing (`DeepDynamicRouterB8`):** A ~0.7–1.0 MB 75%-depth router (`0.00048%–0.0030%` params) that retains implicit preferences/overrides with **0/24 observed final-answer ASR** on 128K `BIPIA+InjecAgent` (`0.0` L2 tokens on 35B).
 3. **Track 3 — Read-Time Dual-Channel `QF-Stream` (0 extra weights, zero training):** Pins the query at the prefix so untouched GDN L1 layers accumulate query-conditioned state across the stream, while a non-mutating shadow reverse-probe (`Q_probe -> X`) with same-denominator online re-scoring absorbs sharp factual pages into a fixed 16K elastic L2 pool.
 
 > **Current Public SDK Scope:** This release ships the standalone **Track 3 `QFStreamReader` SDK & `qf-read` CLI** (zero-training 1M reader), the **exact `DeepDynamicRouterB8` architecture + `strict=True` HuggingFace checkpoint loader** (Track 2), the **safe pure-Python `PlainTextL3Archive`** (Track 1), and the **early multimodal streaming pilot** (`examples/multimodal_streaming/`).
