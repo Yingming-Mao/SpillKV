@@ -1,0 +1,13 @@
+# Minimal dependencies for Open-Skydive / Multimodal SpillKV
+# Apple Silicon local MLX prototype:
+mlx>=0.30.0
+mlx-vlm>=0.8.0
+mlx-audio>=0.6.0
+pillow>=11.0.0
+opencv-python>=4.10.0
+rich>=14.0.0
+numpy>=1.26.0
+matplotlib>=3.9.0
+# macOS Accessibility & Quartz CUA (macOS only):
+pyobjc-framework-Quartz; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices; sys_platform == "darwin"

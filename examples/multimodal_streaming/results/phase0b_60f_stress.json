@@ -1,0 +1,952 @@
+{
+  "testA_60f_subtle_error_f18": [
+    {
+      "mode": "sliding_window_gdn",
+      "passed": false,
+      "hits": [],
+      "answer": "No DB_TIMEOUT error or shard failure was shown in the terminal.",
+      "key_frame_idx": 18,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [],
+        "l2_salience": [],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 473,
+      "total_tokens_seen": 8170,
+      "peak_mem_gib": 3.5,
+      "mean_frame_ms": 286.3,
+      "total_s": 18.2,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 470,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 470,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 470,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 470,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 470,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 473,
+          "active_gib": 2.89,
+          "peak_gib": 3.5
+        }
+      ],
+      "top5_task": [
+        [
+          57,
+          5.494,
+          0.001
+        ],
+        [
+          17,
+          5.46,
+          0.0008
+        ],
+        [
+          58,
+          5.298,
+          0.0007
+        ],
+        [
+          43,
+          5.248,
+          0.0008
+        ],
+        [
+          12,
+          5.237,
+          0.0011
+        ]
+      ],
+      "top5_sal": [
+        [
+          18,
+          5.041,
+          0.0049
+        ],
+        [
+          19,
+          3.972,
+          0.0024
+        ],
+        [
+          1,
+          4.322,
+          0.0021
+        ],
+        [
+          2,
+          4.493,
+          0.0018
+        ],
+        [
+          40,
+          3.993,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "task_only",
+      "passed": false,
+      "hits": [],
+      "answer": "No DB_TIMEOUT error or failing shard was shown in the terminal. All processes completed successfully.",
+      "key_frame_idx": 18,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [
+          12,
+          13,
+          14,
+          38
+        ],
+        "l2_salience": [],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 1013,
+      "total_tokens_seen": 8170,
+      "peak_mem_gib": 3.52,
+      "mean_frame_ms": 284.7,
+      "total_s": 17.61,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1008,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 1010,
+          "active_gib": 2.91,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 1010,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 1010,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 1010,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 1013,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        }
+      ],
+      "top5_task": [
+        [
+          13,
+          5.387,
+          0.0011
+        ],
+        [
+          12,
+          5.26,
+          0.0011
+        ],
+        [
+          14,
+          5.235,
+          0.0013
+        ],
+        [
+          38,
+          5.178,
+          0.0008
+        ],
+        [
+          57,
+          5.049,
+          0.001
+        ]
+      ],
+      "top5_sal": [
+        [
+          18,
+          4.966,
+          0.0049
+        ],
+        [
+          19,
+          3.717,
+          0.0024
+        ],
+        [
+          1,
+          4.322,
+          0.0021
+        ],
+        [
+          2,
+          4.493,
+          0.0018
+        ],
+        [
+          40,
+          3.772,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "dual_track",
+      "passed": true,
+      "hits": [
+        "9314",
+        "shard-07"
+      ],
+      "answer": "The error was `DB_TIMEOUT_9314` on `shard-07`.",
+      "key_frame_idx": 18,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": true,
+      "kept_frames": {
+        "l2_task": [
+          12,
+          27
+        ],
+        "l2_salience": [
+          18,
+          19
+        ],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 1013,
+      "total_tokens_seen": 8170,
+      "peak_mem_gib": 3.52,
+      "mean_frame_ms": 287.1,
+      "total_s": 17.8,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1007,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 1008,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 875,
+          "active_gib": 2.905,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 1010,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 1010,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 1013,
+          "active_gib": 2.909,
+          "peak_gib": 3.52
+        }
+      ],
+      "top5_task": [
+        [
+          27,
+          5.623,
+          0.0006
+        ],
+        [
+          12,
+          5.475,
+          0.0011
+        ],
+        [
+          38,
+          5.466,
+          0.0008
+        ],
+        [
+          36,
+          5.34,
+          0.0009
+        ],
+        [
+          52,
+          5.268,
+          0.001
+        ]
+      ],
+      "top5_sal": [
+        [
+          18,
+          5.238,
+          0.0049
+        ],
+        [
+          19,
+          4.018,
+          0.0024
+        ],
+        [
+          1,
+          4.322,
+          0.0021
+        ],
+        [
+          2,
+          4.493,
+          0.0018
+        ],
+        [
+          40,
+          4.004,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "full_kv",
+      "passed": true,
+      "hits": [
+        "9314",
+        "shard-07"
+      ],
+      "answer": "The error code was `DB_TIMEOUT_9314` and it occurred on `shard-07`.",
+      "key_frame_idx": 18,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [],
+        "l2_salience": [],
+        "l0": []
+      },
+      "active_kv_tokens": 8170,
+      "total_tokens_seen": 8170,
+      "peak_mem_gib": 3.736,
+      "mean_frame_ms": 356.6,
+      "total_s": 23.55,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1410,
+          "active_gib": 2.922,
+          "peak_gib": 3.528
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 2760,
+          "active_gib": 2.963,
+          "peak_gib": 3.57
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 4110,
+          "active_gib": 3.005,
+          "peak_gib": 3.611
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 5460,
+          "active_gib": 3.047,
+          "peak_gib": 3.653
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 6810,
+          "active_gib": 3.089,
+          "peak_gib": 3.694
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 8170,
+          "active_gib": 3.13,
+          "peak_gib": 3.736
+        }
+      ],
+      "top5_task": [
+        [
+          12,
+          5.96,
+          0.0011
+        ],
+        [
+          17,
+          5.854,
+          0.0008
+        ],
+        [
+          26,
+          5.849,
+          0.0007
+        ],
+        [
+          36,
+          5.696,
+          0.0009
+        ],
+        [
+          18,
+          5.665,
+          0.0049
+        ]
+      ],
+      "top5_sal": [
+        [
+          18,
+          5.665,
+          0.0049
+        ],
+        [
+          19,
+          4.006,
+          0.0024
+        ],
+        [
+          1,
+          4.322,
+          0.0021
+        ],
+        [
+          2,
+          4.493,
+          0.0018
+        ],
+        [
+          40,
+          3.978,
+          0.0016
+        ]
+      ]
+    }
+  ],
+  "testB_60f_unrelated_popup_f24": [
+    {
+      "mode": "sliding_window_gdn",
+      "passed": false,
+      "hits": [],
+      "answer": "The standup moved to room 405 at 10:00 AM.",
+      "key_frame_idx": 24,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [],
+        "l2_salience": [],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 467,
+      "total_tokens_seen": 8164,
+      "peak_mem_gib": 3.503,
+      "mean_frame_ms": 349.0,
+      "total_s": 22.15,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 464,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 464,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 464,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 464,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 464,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 467,
+          "active_gib": 2.893,
+          "peak_gib": 3.503
+        }
+      ],
+      "top5_task": [
+        [
+          57,
+          6.296,
+          0.001
+        ],
+        [
+          47,
+          6.126,
+          0.0007
+        ],
+        [
+          53,
+          5.982,
+          0.0009
+        ],
+        [
+          32,
+          5.871,
+          0.001
+        ],
+        [
+          46,
+          5.85,
+          0.0007
+        ]
+      ],
+      "top5_sal": [
+        [
+          24,
+          4.115,
+          0.0486
+        ],
+        [
+          25,
+          4.656,
+          0.023
+        ],
+        [
+          1,
+          4.813,
+          0.0021
+        ],
+        [
+          2,
+          4.622,
+          0.0018
+        ],
+        [
+          40,
+          4.5,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "task_only",
+      "passed": false,
+      "hits": [],
+      "answer": "The standup moved to room 302 at 10:00 AM.",
+      "key_frame_idx": 24,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [
+          12,
+          18,
+          23,
+          36
+        ],
+        "l2_salience": [],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 1007,
+      "total_tokens_seen": 8164,
+      "peak_mem_gib": 3.519,
+      "mean_frame_ms": 329.8,
+      "total_s": 20.42,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1001,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 1003,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 1007,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        }
+      ],
+      "top5_task": [
+        [
+          23,
+          5.96,
+          0.0009
+        ],
+        [
+          57,
+          5.766,
+          0.001
+        ],
+        [
+          36,
+          5.728,
+          0.0009
+        ],
+        [
+          18,
+          5.689,
+          0.0008
+        ],
+        [
+          12,
+          5.685,
+          0.0011
+        ]
+      ],
+      "top5_sal": [
+        [
+          24,
+          3.712,
+          0.0486
+        ],
+        [
+          25,
+          4.603,
+          0.023
+        ],
+        [
+          1,
+          4.813,
+          0.0021
+        ],
+        [
+          2,
+          4.622,
+          0.0018
+        ],
+        [
+          40,
+          4.662,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "dual_track",
+      "passed": true,
+      "hits": [
+        "409",
+        "3:45"
+      ],
+      "answer": "Room 409, 3:45 PM today.",
+      "key_frame_idx": 24,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": true,
+      "kept_frames": {
+        "l2_task": [
+          18,
+          52
+        ],
+        "l2_salience": [
+          24,
+          25
+        ],
+        "l0": [
+          57,
+          58,
+          59
+        ]
+      },
+      "active_kv_tokens": 1008,
+      "total_tokens_seen": 8164,
+      "peak_mem_gib": 3.519,
+      "mean_frame_ms": 319.7,
+      "total_s": 19.7,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1001,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 1001,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 1004,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 1008,
+          "active_gib": 2.909,
+          "peak_gib": 3.519
+        }
+      ],
+      "top5_task": [
+        [
+          18,
+          6.359,
+          0.0008
+        ],
+        [
+          52,
+          5.89,
+          0.001
+        ],
+        [
+          12,
+          5.801,
+          0.0011
+        ],
+        [
+          21,
+          5.685,
+          0.0012
+        ],
+        [
+          17,
+          5.682,
+          0.0008
+        ]
+      ],
+      "top5_sal": [
+        [
+          24,
+          3.366,
+          0.0486
+        ],
+        [
+          25,
+          5.159,
+          0.023
+        ],
+        [
+          1,
+          4.813,
+          0.0021
+        ],
+        [
+          2,
+          4.622,
+          0.0018
+        ],
+        [
+          40,
+          5.007,
+          0.0016
+        ]
+      ]
+    },
+    {
+      "mode": "full_kv",
+      "passed": true,
+      "hits": [
+        "409",
+        "3:45"
+      ],
+      "answer": "Room 409, 3:45 PM today.",
+      "key_frame_idx": 24,
+      "key_in_l2_task": false,
+      "key_in_l2_salience": false,
+      "kept_frames": {
+        "l2_task": [],
+        "l2_salience": [],
+        "l0": []
+      },
+      "active_kv_tokens": 8164,
+      "total_tokens_seen": 8164,
+      "peak_mem_gib": 3.735,
+      "mean_frame_ms": 461.3,
+      "total_s": 29.39,
+      "mem_curve": [
+        {
+          "frame": 10,
+          "kv_tokens": 1404,
+          "active_gib": 2.922,
+          "peak_gib": 3.527
+        },
+        {
+          "frame": 20,
+          "kv_tokens": 2754,
+          "active_gib": 2.963,
+          "peak_gib": 3.569
+        },
+        {
+          "frame": 30,
+          "kv_tokens": 4104,
+          "active_gib": 3.005,
+          "peak_gib": 3.611
+        },
+        {
+          "frame": 40,
+          "kv_tokens": 5454,
+          "active_gib": 3.046,
+          "peak_gib": 3.652
+        },
+        {
+          "frame": 50,
+          "kv_tokens": 6804,
+          "active_gib": 3.088,
+          "peak_gib": 3.694
+        },
+        {
+          "frame": 60,
+          "kv_tokens": 8164,
+          "active_gib": 3.129,
+          "peak_gib": 3.735
+        }
+      ],
+      "top5_task": [
+        [
+          23,
+          5.997,
+          0.0009
+        ],
+        [
+          18,
+          5.983,
+          0.0008
+        ],
+        [
+          46,
+          5.971,
+          0.0007
+        ],
+        [
+          36,
+          5.769,
+          0.0009
+        ],
+        [
+          27,
+          5.749,
+          0.0008
+        ]
+      ],
+      "top5_sal": [
+        [
+          24,
+          3.309,
+          0.0486
+        ],
+        [
+          25,
+          4.878,
+          0.023
+        ],
+        [
+          1,
+          4.813,
+          0.0021
+        ],
+        [
+          2,
+          4.622,
+          0.0018
+        ],
+        [
+          40,
+          4.692,
+          0.0016
+        ]
+      ]
+    }
+  ]
+}

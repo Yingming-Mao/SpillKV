@@ -1,0 +1,39 @@
+% Ready-to-include LaTeX subsection for the Unified Technical Report (Discussion or Appendix).
+% Requires: booktabs, graphicx. Figure asset: fig_main_open_skydive.pdf (in results/).
+
+\subsection{Early Multimodal Streaming Extension: Continuous 720p Video and Desktop Streams}
+\label{sec:multimodal_extension}
+
+While our primary benchmarks evaluate million-token text streams, continuous visual and desktop agents suffer from an even steeper KV-cache wall: a single 720p frame ($1008\times 616$) consumes $\approx 618$ visual tokens, reaching nearly $500\text{K}$ tokens in just $800$ frames ($<14$ minutes at $1\text{ FPS}$). To test whether our zero-weight-edit $O(1)$ hybrid memory paradigm generalizes across modalities without architectural changes, we instantiate a \emph{Write-Time} multimodal prototype (\textsc{Multimodal SpillKV}) directly on untouched stock \texttt{Qwen3.5-9B} (1$\times$ NVIDIA H200, BF16) and \texttt{Qwen3.5-4B-4bit} (Apple M4 Pro MLX).
+
+\paragraph{Mechanism.}
+Incoming frames stream continuously through the untouched GDN layers ($\text{L1}$), while the GQA layers maintain a bounded 32-frame working budget ($\text{L0}=8$ recent frames $+\,\text{L2}=24$ retained key frames) with \emph{Compact Temporal M-RoPE} that preserves exact 2D spatial coordinates $(dh, dw)$ inside each frame while compacting temporal indices across $[\text{Prefix}\mid\text{L2}\mid\text{L0}]$. Candidate frames are scored in Write-Time mode via a dual-track rule combining a shadow suffix relevance probe ($\text{L2-Task}$, guarded by a static-frame skip gate $\delta_{\text{prev}} < 0.0015$) and visual surprise ($\text{L2-Salience}$), backed by an optional linear host-RAM JPEG archive ($\sim 15\text{ KB/frame}$) for on-demand $4\times 4$ contact-sheet $\text{L3}$ inspection.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Early Multimodal Streaming Pilot on Stock \texttt{Qwen3.5-9B} (1$\times$ H200, Zero Weight Edits).}
+Left: 720p HD physical wall ($1008\times 616$, $800$ frames $=494.7\text{K}$ tokens).
+Right: Real \textsc{Video-MME} pilot (20 cached medium/long videos, $n=60$ official MCQs, 96 frames/video, 32-frame budget).
+$\text{DeltaS}^*$ and $\text{InfiniPot-V}^*$ denote simplified same-weight re-implementations inside our harness.}
+\label{tab:multimodal_pilot}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{720p Physical Wall ($800$f, $494.7\text{K}$ tok)}} & \multicolumn{4}{c}{\textbf{Real \textsc{Video-MME} ($n=60$, $96$f/vid)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-8}
+\textbf{Method} & \textbf{Peak HBM} & \textbf{Latency} & \textbf{Active KV} & \textbf{Overall} & \textbf{Long ($n=42$)} & \textbf{Mean KV} & \textbf{ms/f} \\
+\midrule
+Sliding Window ($\text{L0}=8$) & --- & --- & --- & 35.0\% & 38.1\% & 1,057 & 73.2 \\
+$\text{DeltaS}^*$ (simplified) & --- & --- & --- & 63.3\% & 64.3\% & 3,987 & 80.1 \\
+$\text{InfiniPot-V}^*$ (simplified) & --- & --- & --- & \textbf{70.0\%} & \textbf{69.0\%} & 3,986 & \textbf{70.2} \\
+\textbf{Multimodal SpillKV (32f)} & \textbf{18.52 GiB} & \textbf{113.7 ms/f} & \textbf{19.2K} ($25.7\times$) & \textbf{70.0\%} & \textbf{69.0\%} & \textbf{3,360} ($3.5\times$) & 124.2 \\
+Full KV (Uncompressed) & 36.95 GiB & 547.3 ms/f & 494.7K ($1.0\times$) & 68.3\% & 64.3\% & 11,807 ($1.0\times$) & 95.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings and Honest Boundaries.}
+As summarized in Table~\ref{tab:multimodal_pilot} (and visualized in \texttt{fig\_main\_open\_skydive.pdf}), on the 720p 800-frame stream ($494.7\text{K}$ tokens), uncompressed Full KV grows linearly to $36.95\text{ GiB}$ (exceeding 24--32\,GB consumer GPUs) and degrades to $547.3\text{ ms/frame}$ ($1.8\text{ FPS}$), whereas \textsc{Multimodal SpillKV} holds peak HBM flat at $18.52\text{ GiB}$ ($+0.13\text{ GiB}$ from frame 100 to 800) and runs $4.81\times$ faster ($113.7\text{ ms/frame}$, $25.7\times$ KV compression, $63.0\%$ static-frame probe skip). On the 20-video \textsc{Video-MME} pilot ($n=60$, 96 frames/video), a realistic 32-frame budget lifts accuracy from $60.0\%$ (earlier 10-frame pilot) to \textbf{70.0\%}, outperforming uncompressed 96-frame Full KV ($68.3\%$; Long split $69.0\%$ vs.\ $64.3\%$) at $3.5\times$ lower KV footprint, and matching simplified $\text{InfiniPot-V}^*$ with $15.7\%$ fewer KV tokens. In controlled synthetic desktop/GUI diagnostics ($n=12$ QA, $n=15$ Set-of-Mark actions), dual-track task gating achieves $100\%/100\%$ vs.\ $75\%/66.7\%$ for $\text{InfiniPot-V}^*$, and runs live on Apple M4 Pro (\texttt{Qwen3.5-4B-4bit}) within $3.48\text{ GiB}$ Metal peak memory.
+
+We emphasize three boundaries of this early pilot: (i) on the 800-frame stress test, \textsc{Multimodal SpillKV} recovered 1/2 exact synthetic needle codes (\texttt{INV-5501} exact; \texttt{DB\_TIMEOUT\_6608} suffix truncated) vs.\ 2/2 for Full KV; (ii) on high-motion natural video, the Write-Time suffix probe introduces latency overhead ($124.2$ vs.\ $70.2\text{ ms/f}$ for $\text{InfiniPot-V}^*$); and (iii) this prototype has not yet incorporated the Read-Time Same-Denominator Online Re-Scoring mechanism of Section~\ref{sec:method}, which we leave as a direct avenue for future multimodal scaling.

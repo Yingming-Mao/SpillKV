@@ -1,0 +1,102 @@
+[
+  {
+    "regime": "mostly_static_subtle_error",
+    "skip_tau": 0.0,
+    "passed": true,
+    "mean_ms_per_frame": 378.9,
+    "probe_runs": 20,
+    "probe_skips": 0,
+    "skip_rate_pct": 0.0,
+    "kept": {
+      "l2_task": [
+        8
+      ],
+      "l2_salience": [
+        3,
+        8
+      ],
+      "l0": [
+        17,
+        18,
+        19
+      ]
+    },
+    "peak_gib": 3.507,
+    "answer": "The error code was `DB_TIMEOUT_9314` and it occurred on `shard-07`."
+  },
+  {
+    "regime": "mostly_static_subtle_error",
+    "skip_tau": 0.0015,
+    "passed": true,
+    "mean_ms_per_frame": 324.3,
+    "probe_runs": 7,
+    "probe_skips": 13,
+    "skip_rate_pct": 65.0,
+    "kept": {
+      "l2_task": [
+        8
+      ],
+      "l2_salience": [
+        3,
+        8
+      ],
+      "l0": [
+        17,
+        18,
+        19
+      ]
+    },
+    "peak_gib": 3.51,
+    "answer": "The error code was `DB_TIMEOUT_9314` and it occurred on `shard-07`."
+  },
+  {
+    "regime": "high_motion_multi_app",
+    "skip_tau": 0.0,
+    "passed": true,
+    "mean_ms_per_frame": 381.5,
+    "probe_runs": 20,
+    "probe_skips": 0,
+    "skip_rate_pct": 0.0,
+    "kept": {
+      "l2_task": [
+        8
+      ],
+      "l2_salience": [
+        2,
+        5
+      ],
+      "l0": [
+        17,
+        18,
+        19
+      ]
+    },
+    "peak_gib": 3.514,
+    "answer": "Invoice Number: INV-8821\nTotal Amount Due: $4,390"
+  },
+  {
+    "regime": "high_motion_multi_app",
+    "skip_tau": 0.0015,
+    "passed": true,
+    "mean_ms_per_frame": 388.0,
+    "probe_runs": 20,
+    "probe_skips": 0,
+    "skip_rate_pct": 0.0,
+    "kept": {
+      "l2_task": [
+        8
+      ],
+      "l2_salience": [
+        2,
+        5
+      ],
+      "l0": [
+        17,
+        18,
+        19
+      ]
+    },
+    "peak_gib": 3.514,
+    "answer": "Invoice Number: INV-8821\nTotal Amount Due: $4,390"
+  }
+]

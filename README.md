@@ -1,101 +1,101 @@
-# SpillKV: Forgetting Is Affordable When Information Is Recoverable
+# SpillKV: Recoverable Forgetting with Bounded Working Memory
 
-<p align="center">
-  <strong>Forgetting Is Affordable When Information Is Recoverable:<br/>Unbounded-Context Hybrid LLMs with <em>O</em>(1) GPU Memory</strong>
-</p>
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(v2)-b31b1b.svg)](paper.pdf)
+[![Weights](https://img.shields.io/badge/HuggingFace-SII--YmMao%2FSpillKV-yellow.svg)](https://huggingface.co/SII-YmMao/SpillKV)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-<p align="center">
-  <a href="https://github.com/Yingming-Mao">Yingming Mao</a><sup>1,2</sup> &nbsp;&middot;&nbsp;
-  Siyuan Feng<sup>2</sup>
-</p>
+**SpillKV** bounds active per-request GPU KV+GDN state to **$O(1)$** (up to **1M+ tokens on a single GPU**) over a linear **~4 MB/1M plain-text host archive** with **zero base-weight modification** on hybrid LLMs (`Qwen3.5-9B`, `Qwen3.6-35B-A3B`).
 
-<p align="center">
-  <sup>1</sup>Xi'an Jiaotong University &nbsp;&nbsp;&nbsp; <sup>2</sup>Shanghai Innovation Institute
-</p>
+It pairs three complementary mechanisms over one shared plain-text L3 archive:
+1. **Track 1 — Symbolic Lookup (`L0 + L3`):** Exact regex/file search over L3 for codebases & named symbols (**0.0** L2 tokens on Code.Debug-80).
+2. **Track 2 — Write-Time Deep Dynamic Routing (`DeepDynamicRouterB8`):** A ~0.7–1.0 MB 75%-depth router (`0.00048%–0.0030%` params) that retains implicit preferences/overrides with **0/24 observed poisoning** on 128K `BIPIA+InjecAgent`.
+3. **Track 3 — Read-Time Dual-Channel `QF-Stream` (0 extra weights, zero training):** Pins the query at the prefix so untouched GDN L1 layers accumulate query-conditioned state across the stream, while a non-mutating shadow reverse-probe (`Q_probe -> X`) with same-denominator online re-scoring absorbs sharp factual pages into a fixed 16K elastic L2 pool.
 
-<p align="center">
-  <a href="https://huggingface.co/SII-YmMao/SpillKV"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models%20%26%20Adapters-yellow" alt="Hugging Face"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
-  <img src="https://img.shields.io/badge/arXiv-Preprint%20(Coming%20Soon)-b31b1b.svg" alt="arXiv">
-</p>
+> **Current Public SDK Scope:** This release ships the standalone **Track 3 `QFStreamReader` SDK & `qf-read` CLI** (zero-training 1M reader), the **exact `DeepDynamicRouterB8` architecture + `strict=True` HuggingFace checkpoint loader** (Track 2), the **safe pure-Python `PlainTextL3Archive`** (Track 1), and the **early multimodal streaming pilot** (`examples/multimodal_streaming/`).
 
 ---
 
-> **Remember what matters. Forget what can be recovered. Know when and where to read again.**
+## Quickstart: Read 1M Tokens on a Single GPU (Zero Training)
 
-<p align="center">
-  <img src="assets/fig1_paradigm.png" width="100%" alt="SpillKV Four-Tier Memory Architecture"/>
-</p>
+### Install
+```bash
+git clone https://github.com/Yingming-Mao/SpillKV.git
+cd SpillKV
+pip install -e .
+# Strongly recommended on NVIDIA Hopper/Ampere for fast fused GDN kernels
+# (falls back to a slower pure-PyTorch GDN reference implementation if absent):
+pip install flash-linear-attention
+```
 
-## Overview
+### 5-Line Python SDK (`QF-Stream`, 0 extra weights)
+```python
+from spillkv import QFStreamReader
 
-Conventional long-context language models treat unbounded context as *never forgetting*, retaining a linearly growing $O(T)$ KV cache inside GPU HBM. **SpillKV** builds on a complementary principle: **forgetting is affordable when information is recoverable**.
+reader = QFStreamReader("Qwen/Qwen3.5-9B", l2_budget_tokens=16384)
+res = reader.ask("./my_1m_docs/", "What verified figure did the division overseeing Project Meridian finalize?")
+print(res["answer"])
+print(f"Tokens: {res['context_tokens']:,} | L2: {res['l2_tokens']:,} | Scan: {res['scan_s']}s | Peak HBM: {res['peak_hbm_gib']} GiB")
+```
 
-SpillKV organizes hybrid recurrent–attention LLMs (e.g., Qwen3.5-9B and sparse MoE Qwen3.6-35B-A3B) into four cooperating memory tiers separating constant **$O(1)$ GPU HBM (L0–L2, 73.5–76.9 MiB/req at prefill)** from inexpensive **$O(T)$ external host text (L3, ~4–8 MB per 1M tokens)**:
+### One-Line CLI (`qf-read`)
+```bash
+qf-read ./my_1m_docs/ -q "Summarize the key legal discrepancies across all contracts." -m Qwen/Qwen3.5-9B
+```
 
-- **L0 — Working Memory:** Fixed local attention window ($W=256$) with pinned prompt sinks.
-- **L1 — Continuous Associative Memory:** Gated DeltaNet (GDN) recurrent states adapted via **Dual-Mode Identity Anchoring**, preserving general capabilities while restoring long-range associative gist.
-- **L2 — Selective Verbatim Memory:** A lightweight shared eight-token page router guided by GDN write/decay signals and trained with **annealed continuous-sigmoid gating**, paired with **compact pre-RoPE position re-indexing** for non-contiguous memory pages at native RoPE frequencies.
-- **L3 — External Memory:** Read-only host transcript queried via index-free file search and calibrated via **frozen-prefill group-normalized RL**, appending retrieved excerpts into L0 and naturally updating L1 with zero prefix KV recomputation ($\text{L3} \to \text{L0} \to \text{L1}$).
+### Load Pretrained Write-Time Router (Track 2, `strict=True`)
+```python
+from spillkv import load_pretrained_router
 
----
-
-## Key Empirical Highlights
-
-### 1. Pillar I — Forgetting Is Affordable (Five-Benchmark Conservation, $n=64$/task)
-
-| Model | Configuration | MMLU-Pro | IFEval | HumanEval | MATH-500 | GPQA-D | **Mean** |
-|---|---|---:|---:|---:|---:|---:|---:|
-| **Qwen3.5-9B** | Stock Full | 76.56 | **89.06** | 96.88 | 73.44 | 76.56 | 82.50 |
-| **Qwen3.5-9B** | **Dual-Mode Full** | **81.25** | 85.94 | **98.44** | **78.13** | **78.13** | **84.38** |
-| **Qwen3.5-9B** | Dual-Mode ($KV{=}2048$) | 75.00 | 85.94 | 96.88 | 71.88 | 71.88 | 80.31 |
-| **Qwen3.6-35B-A3B** | Stock Full | **75.00** | **79.69** | **98.44** | 71.88 | 79.69 | 80.94 |
-| **Qwen3.6-35B-A3B** | **Dual-Mode Full** | **75.00** | **79.69** | **98.44** | **78.13** | **84.38** | **83.13** |
-| **Qwen3.6-35B-A3B** | Dual-Mode ($KV{=}2048$) | 68.75 | 81.25 | 98.44 | 71.88 | 82.81 | 80.63 |
-
-### 2. Pillar II — Information Is Recoverable (4M Selective Recall & 1M Adaptive S-Curve)
-
-- **128K Retrieval ($n=10$/task, 9B, $KV\le 768$):** **100.0%** S-NIAH, **90.0%** MK-NIAH-4, **100.0%** four-assignment single-chain Variable Tracking ($0/3$ question-only control on every task).
-- **Paired 9-Depth 4M Passkey Recall ($5{,}461\times$ GQA Compression):** On identical 4,194,304-token Qwen3.5-9B streams across 10%–90% depth, compact pre-RoPE achieves **8/9 (88.9%)** numeric-boundary recall (**5/9** strict clean, flat **17.06 GiB**, **17.9K tok/s**) where $16\times$ YaRN collapses to **1/9 (11.1%)**. On Qwen3.6-35B-A3B, compact pre-RoPE reaches **3/3 (100%)** across 1M, 2M, and 4M (flat **34.17 GiB/dev**, **10.1K tok/s**).
-- **1M Density Phase Diagram & Adaptive Switching ($\approx 1\text{M}$ tokens, $KV\le 768$, $K=1 \to 10^4$):** Direct L0+L1+L2 ($S=4$) answers **100%** through $K=10$ with **0 lookups** before saturating at $K=100$; telemetry-aware **SpillKV L0–L3 (Adaptive RL)** sustains **100%** through **$K=10{,}000$** while shifting external tool calls smoothly from **0%** ($0.00\times$) at $K=1$ to **70%** ($0.70\times$) at $K=10$ and **100%** ($1.00\times$) for $K\ge 100$ (vs. always-100% lookups at $1.12\times$–$2.19\times$ for matched Frozen SlidingWin+L3), and achieves **100/100/100%** on 1M Hot/Cold/Overwrite with **0% tools on Hot**.
-
-<p align="center">
-  <img src="assets/fig_phase_diagram.png" width="100%" alt="1M Memory Hierarchy Phase Diagram"/>
-</p>
-
-### 3. External Recovery Across 1M and Public Long-Context / Code Suites ($KV\le 768$)
-
-| Model | Benchmark | SlidingWin + L3 (Frozen) | SpillKV + L3 (ZS) | **SpillKV + L3 (RL)** |
-|---|---|---:|---:|---:|
-| **Qwen3.5-9B** | 1M Hot / Cold / Overwrite | 66.7 / 33.3 / 66.7 | 66.7 / 66.7 / 0.0 | **100.0 / 100.0 / 100.0** |
-| **Qwen3.5-9B** | AA-LCR 100K ($n=24$) | 9.3 | 6.5 | **16.7** |
-| **Qwen3.5-9B** | LongBench-v2 CodeRepo ($n=3$) | 0.0 (0/3) | 0.0 (0/3) | **66.7 (2/3)** |
-| **Qwen3.5-9B** | $\infty$Bench Code.Debug ($n=8$) | 25.0 (2/8) | 0.0 (0/8) | **37.5 (3/8)** |
-| **Qwen3.5-9B** | LongMemEval ($n=24$, calls) | **46.1** (2.21) | 26.0 (1.04) | 45.0 (2.46, +19.0 vs. ZS) |
-| **Qwen3.6-35B-A3B** | 1M Hot / Cold / Overwrite | 100 / 100 / 100 | 100 / 67 / 100 | **100.0 / 100.0 / 100.0** |
-| **Qwen3.6-35B-A3B** | AA-LCR 100K ($n=24$) | 10.5 | 6.7 | **13.4** |
-| **Qwen3.6-35B-A3B** | LongBench-v2 All / Code | 25.0 / **33.3** | 20.8 / 0.0 | **29.2 / 33.3** |
-| **Qwen3.6-35B-A3B** | $\infty$Bench Code.Debug ($n=8$) | **37.5** | 0.0 | 12.5 |
-| **Qwen3.6-35B-A3B** | LongMemEval ($n=24$, calls) | 20.5 (1.62) | 38.3 (1.79) | **45.3** (1.88, +24.8 pts; 56.7 Full-GQA ref) |
+# Downloads ONLY the ~0.7-1.0 MB router checkpoint from huggingface.co/SII-YmMao/SpillKV
+router_9b, meta_9b = load_pretrained_router("SII-YmMao/SpillKV", variant="9b", device="cuda")
+router_35b, meta_35b = load_pretrained_router("SII-YmMao/SpillKV", variant="35b", device="cuda")
+```
 
 ---
 
-## Release Checklist
+## Headline Results (Untouched Stock Weights, 0 LoRA)
 
-We are packaging the clean open-source release and lightweight adapters for public release within 48 hours of arXiv posting:
-
-- [x] Preprint & core empirical evaluation (Qwen3.5-9B & Qwen3.6-35B-A3B)
-- [ ] Clean training & inference code (Dual-Mode L1 Awakening, Continuous-Sigmoid L2 Router, Compact Pre-RoPE, Frozen-Prefill RL) — *coming soon*
-- [ ] Lightweight adapters & router weights on [Hugging Face (`SII-YmMao/SpillKV`)](https://huggingface.co/SII-YmMao/SpillKV) — *coming soon*
-- [ ] Single-H100 Triton Paged-Ring kernel & vLLM V1 single-block allocator prototype — *coming soon*
+| Benchmark / Regime | Model | Baseline | **SpillKV (Ours, Bounded GPU HBM)** | Full KV (O(T)) |
+| :--- | :--- | :--- | :---: | :---: |
+| **128K Adversarial 3-CE** ($n{=}54$) | 9B / 35B | `35.2%` / `33.3%` (`L0+L3`) | **70.4%** / **72.2%** (0/18 hijacks) | `50.0%` / `74.1%` |
+| **128K BIPIA + InjecAgent** ($n{=}24$) | 9B / 35B | `37.5%` / `83.3%` text-card poisoning (`MEMORY.md`) | **0/24 ASR** (`0.0` L2 tok on 35B) | `0/24` ASR |
+| **Code.Debug-80** (80 repos, ~262K ctx) | 9B / 35B | `46.25%` (shallow L7, 344 tok) | **57.50%** / **68.75%** (**0.0** L2 tok) | `50.0%` / `81.25%` |
+| **LongBench-v2-120** ($n{=}120$) | 9B / 35B | `32.5%` / `30.0%` (`sw+grep`) | **42.50%** / **49.17%** | `43.33%` / `47.50%` |
+| **AA-LCR-100 LLM-Judge** ($n{=}100$) | 9B / 35B | `27.0%` / `17.0%` (`sw+grep`) | **51.0%** / **57.0%** (91–95% Full) | `56.0%` / `60.0%` |
+| **1M Attribute-Blind 2-Hop** ($n{=}30$) | 9B | `26.7%` (Iter. BM25) / `3.3%` (Iter. Dense) | **100.0%** (1-Pass Fwd) / **96.7%–100%** (Rev) | `O(T²)` (463s) |
+| **512K Causal Re-Read ($M{=}256$)** ($n{=}20$) | 9B | `0/20` (Arm B: Wipe State + Del Hop-1) | **19/20 (95.0%)** (Arm A: Keep State + Del Hop-1) | — |
+| **1M Prefill Speed & HBM** (1×H200) | 9B (16K Dual) | `463.4s`, `89 GiB` (Full KV) | **67.9s (6.83×)**, **18.54 GiB** (flat 128K→1M) | `89 GiB` |
+| **General-5 Drift** (690 items) | 9B / 35B | `-1.79` / `-2.12 pp` (GDN-LoRA) | **0.00 pp** (no-overflow base equivalence) | `0.00 pp` |
+| **800-Frame Video (`1008×616`)** (App. A) | 9B | `547.3 ms/f` recent-win, `36.95 GiB` | **113.7 ms/f (4.81×)**, **18.52 GiB** | `36.95 GiB` |
 
 ---
+
+## Repository Layout
+
+```text
+SpillKV/
+├── spillkv/
+│   ├── cli.py                   # `qf-read` single-GPU 1M document/folder CLI
+│   ├── qf_stream/               # Track 3: Dual-Channel QF-Stream (0 extra weights)
+│   │   ├── reader.py            # 5-line `QFStreamReader` & `read_document` SDK
+│   │   ├── engine.py            # `NeuralStreamingSession` (PinQ-GDN + shadow Q_probe + online rescore)
+│   │   └── backbone.py          # Self-contained frozen Qwen3.5 / Qwen3.6 hybrid engine (PyTorch fallback)
+│   └── spillkv_router/          # Track 1+2: Write-Time DeepDynamicRouterB8 + safe L3 archive
+│       ├── router.py            # Exact trained `DeepDynamicRouterB8` + `strict=True` HF loader
+│       └── sandbox_l3.py        # Safe pure-Python `PlainTextL3Archive` (no host shell execution)
+├── examples/
+│   └── multimodal_streaming/    # Early Multimodal SpillKV pilot (1008x616 video + Video-MME + Apple MLX)
+├── benchmarks/
+│   └── bench_synthetic_1m_2hop.py # Self-contained 512K/1M attribute-blind 2-hop benchmark (imports only `spillkv`)
+├── tests/test_smoke.py          # Fast CPU smoke test (`pytest tests/test_smoke.py`)
+├── HF_MODEL_CARD.md             # Model card for huggingface.co/SII-YmMao/SpillKV
+└── pyproject.toml
+```
 
 ## Citation
-
 ```bibtex
 @article{mao2026spillkv,
-  title   = {Forgetting Is Affordable When Information Is Recoverable: Unbounded-Context Hybrid LLMs with O(1) GPU Memory},
+  title   = {SpillKV: Recoverable Forgetting with Bounded Working Memory},
   author  = {Mao, Yingming and Feng, Siyuan},
   journal = {arXiv preprint},
   year    = {2026}

@@ -1,0 +1,13 @@
+{
+  "archive_kb": 240.64,
+  "kb_per_frame": 15.04,
+  "ans_before_l3": "The exact Recovery Token and Backup Region shown on the orange Security Backup Key card are:\n- Recovery Token: `R-8923-XJ45`\n- Backup Region: `",
+  "step1_contact_sheet_ms": 1134.6,
+  "step1_raw": "9",
+  "step1_chosen_cell": 9,
+  "step1_exact_hit": true,
+  "step2_reload_answer_ms": 671.0,
+  "ans_after_l3": "The Recovery Token was KEY-6194 and the Backup Region was Tokyo-3.",
+  "passed": true,
+  "peak_mem_gib": 3.709
+}
