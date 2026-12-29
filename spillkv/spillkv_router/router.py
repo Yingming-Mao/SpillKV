@@ -86,12 +86,16 @@ class DeepDynamicRouterB8(nn.Module):
 
 
 _HF_FILENAMES = {
-    "9b": "qwen35_9b_x23/step2_deep_dyn_router.pt",
-    "35b": "qwen36_35b_x29/step2_deep_dyn_router.pt",
+    "9b": "qwen35_9b_x23/router_real.pt",
+    "35b": "qwen36_35b_x29/router_real.pt",
+    "9b_v2": "qwen35_9b_x23/step2_deep_dyn_router.pt",
+    "35b_v2": "qwen36_35b_x29/step2_deep_dyn_router.pt",
 }
 _EXPECTED_PARAMS = {
     "9b": 265635,
     "35b": 167331,
+    "9b_v2": 265635,
+    "35b_v2": 167331,
 }
 
 
