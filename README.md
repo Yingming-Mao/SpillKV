@@ -1,12 +1,18 @@
 # SpillKV: Recoverable Forgetting with Bounded Working Memory
 
+### *LLMs Can Forget, As Long As They Can Read Again.*
+
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(v2)-b31b1b.svg)](paper.pdf)
 [![Weights](https://img.shields.io/badge/HuggingFace-SII--YmMao%2FSpillKV-yellow.svg)](https://huggingface.co/SII-YmMao/SpillKV)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 > **Update (Dec 2026):** Post-v2 public benchmark updates (**LongBench v2** 3-way matched comparison & **LongMemEval-120** zero-shot 9B/35B) and **real-data general write-time router weights** (`router_real.pt`, distilled from real multi-turn UltraChat dialogues) have been added; these results will be merged into arXiv v3.
 
-SpillKV lets a hybrid language model forget most of its context while keeping GPU memory $O(1)$ bounded, because the plain-text archive stays intact on the host and can always be searched or reread.
+<p align="center">
+  <img src="assets/spillkv_architecture.png" alt="SpillKV Architecture: Recoverable Forgetting with Bounded Working Memory" width="100%"/>
+</p>
+
+SpillKV explores **Recoverable Forgetting** as an alternative to scaling GPU KV-cache memory linearly with context length. Because the full plain-text history stays intact on the host, GPU eviction is no longer permanent loss — what matters is not a token's raw attention score, but the **counterfactual cost of forgetting and trying to recover it later**.
 
 - **When the question is known (Read-Time Mode B, 0 training):** `QFStreamReader` (`qf-read`) scans unbounded plain-text archives in chunks using frozen **GDN** recurrent layers (tracking what to look for) + **GQA** online-rescored evidence pages (retaining verbatim evidence within a fixed 16K KV budget).
 - **When the question is unknown (Write-Time Mode A, ~1 MB router):** `DeepDynamicRouterB8` taps 75%-depth residual states to retain high-recovery-cost constraints/updates in a tiny L2 KV cache (**0.06%–0.13%** of 120K context) while letting easily locatable text spill to the host archive.
@@ -93,10 +99,24 @@ router_35b, meta_35b = load_pretrained_router("SII-YmMao/SpillKV", variant="35b"
 
 ---
 
+## Honest Failure Modes & Multi-Turn Costs
+
+SpillKV is an early research direction toward **Recoverable Forgetting**, not a claim that infinite context is solved. Please note four concrete boundaries before deploying:
+
+1. **Mode B Rescan Cost in Multi-Turn Chats:** Mode B (`qf-read`) scans a 1M-token archive in **67.9 s** on 1×H200 at a flat **18.5 GiB** peak HBM. That is $6.8\times$ faster than Full KV for a single deep query over a static archive, **but Mode B is query-conditioned** — issuing 20 unrelated Mode B questions over the same 1M archive would pay $20\times$ the scan cost unless paired with Mode A (write-time retention) or lexical lookup (`rg`/BM25) for easy turns.
+2. **Exact Code-Symbol Lookup Belongs to `rg/grep`:** On LongBench v2 *Code Repository Understanding* ($n{=}12$), Mode B (16K) scores `33.3%` vs Full KV `50.0%`. Exact symbol definitions have low recovery cost and should be fetched with `rg`/BM25 rather than streaming summarization.
+3. **Autonomous Tool Switching on Frozen Backbones Is Still Noisy:** Exposing `qf-read` as a CLI inside `bash` raises autonomous holistic invocation on frozen Qwen3.5-9B from `10%` (custom XML tool) to `33.3%` (`3/9`), while `8/9` implicit constraints route directly to Mode A. However, frozen 9B still exhibits strong `rg` inertia (`5/9` holistic items stay on `rg`). Reliable metacognitive switching—knowing *when* to stop grepping and trigger a reread—remains an open problem.
+4. **Over-Tight Adversarial Regularization Causes Format Shortcuts:** Pushing synthetic injection suppression too hard (`router_real_v2`) boosts synthetic 128K 3-CE to `74.1%`, but teaches a format shortcut that suppresses workspace-log notes on out-of-distribution benchmarks. We therefore ship `router_real.pt` (`v1`, 70% real multi-turn dialogues) as the default checkpoint.
+
+---
+
 ## Repository Layout
 
 ```text
 SpillKV/
+├── assets/
+│   ├── spillkv_architecture.png # High-res architecture overview (GDN + GQA + Host L3 + Reread)
+│   └── make_hero_diagram.py
 ├── spillkv/
 │   ├── cli.py                   # `qf-read` single-GPU 1M document/folder CLI
 │   ├── qf_stream/               # Mode B: Dual-Channel QF-Stream (0 extra weights)
@@ -106,10 +126,12 @@ SpillKV/
 │   └── spillkv_router/          # Mode A: Write-Time DeepDynamicRouterB8 + safe L3 archive
 │       ├── router.py            # Exact trained `DeepDynamicRouterB8` + `strict=True` HF loader
 │       └── sandbox_l3.py        # Safe pure-Python `PlainTextL3Archive` (no host shell execution)
+├── benchmarks/
+│   ├── bench_longbench_v2.py    # Reproduce LongBench v2 (Mode B 16K vs Full KV vs SW-16K)
+│   ├── bench_longmemeval.py     # Reproduce LongMemEval Mode A (BM25 + official rubric + router)
+│   └── bench_synthetic_1m_2hop.py # Self-contained 512K/1M attribute-blind 2-hop benchmark
 ├── examples/
 │   └── multimodal_streaming/    # Early Multimodal SpillKV pilot (1008x616 video + Video-MME + Apple MLX)
-├── benchmarks/
-│   └── bench_synthetic_1m_2hop.py # Self-contained 512K/1M attribute-blind 2-hop benchmark (imports only `spillkv`)
 ├── tests/test_smoke.py          # Fast CPU smoke test (`pytest tests/test_smoke.py`)
 ├── HF_MODEL_CARD.md             # Model card for huggingface.co/SII-YmMao/SpillKV
 └── pyproject.toml
