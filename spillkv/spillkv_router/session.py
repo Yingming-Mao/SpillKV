@@ -23,16 +23,17 @@ from spillkv.spillkv_router.sandbox_l3 import PlainTextL3Archive
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
-def _rotate_half(x: torch.Tensor) -> torch.Tensor:
-    d = x.shape[-1] // 2
-    return torch.cat((-x[..., d:], x[..., :d]), dim=-1)
-
-
 def _apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
-    r = cos.shape[-1]
-    if r < x.shape[-1]:
-        return torch.cat([x[..., :r] * cos + _rotate_half(x[..., :r]) * sin, x[..., r:]], dim=-1)
-    return x * cos + _rotate_half(x) * sin
+    """Apply partial/full rotary embedding matching `SpillQwen35BMoEEngine.get_rope` (2D `[L, half]`)."""
+    if cos.ndim == 2:
+        cos = cos.unsqueeze(0).unsqueeze(0)
+        sin = sin.unsqueeze(0).unsqueeze(0)
+    half = cos.shape[-1]
+    a, b = x[..., :half], x[..., half : 2 * half]
+    rot = torch.cat([a * cos - b * sin, b * cos + a * sin], dim=-1)
+    if 2 * half < x.shape[-1]:
+        return torch.cat([rot, x[..., 2 * half :]], dim=-1)
+    return rot
 
 
 def _bm25_chunks(text: str, query: str, chunk_chars: int = 2400, top_k: int = 5) -> str:
@@ -290,7 +291,7 @@ class WriteTimeSession:
             k_all, v_all = torch.cat(parts_k, dim=2), torch.cat(parts_v, dim=2)
         K_len = k_all.shape[2]
         cos, sin = self.eng.get_rope(torch.arange(K_len, device=h.device, dtype=torch.long), h.device, dtype=q.dtype)
-        q_rot = _apply_rope(q, cos[:, :, K_len - L :], sin[:, :, K_len - L :])
+        q_rot = _apply_rope(q, cos[K_len - L :], sin[K_len - L :])
         k_rot = _apply_rope(k_all, cos, sin)
         k_rep = k_rot.repeat_interleave(self.eng.gqa_nq // self.eng.gqa_nkv, dim=1)
         v_rep = v_all.repeat_interleave(self.eng.gqa_nq // self.eng.gqa_nkv, dim=1)

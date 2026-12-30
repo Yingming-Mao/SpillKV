@@ -33,27 +33,22 @@ SpillKV explores **Recoverable Forgetting** as an alternative to scaling GPU KV-
 | Code Repository Understanding | 12 | `33.3%` | `33.3%` | **50.0%** | `+0.0 pp` |
 | **OVERALL ($n{=}120$)** | **120** | **`32.5%`** (39/120) | **49.2%** (59/120) | **`47.5%`** (57/120) | **+16.7 pp** ($p{=}0.00032$) |
 
-- **Statistical parity with Full KV on Hybrid 35B** (McNemar $+12/-10$, $p{=}0.8318$) while beating matched-memory `SW-16K` by **+16.7 pp** (McNemar $+25/-5$, $p{=}0.00032$). On longer `medium` items ($n{=}34$), Mode B reaches **44.1%** vs `35.3%` Full KV and `17.6%` `SW-16K`.
-- **Cross-Architecture Pure-Transformer Flagship (`Qwen3-VL-32B-Instruct`, 64 full GQA layers, 0 GDN, 100% matched LBv2 $n{=}120$):** Unified prefix-free Mode B (16K) reaches **52.50%** (63/120, `79.9 GB` peak), significantly beating **Full KV `46.67%`** (56/120, `96.6 GB`; McNemar $+7/-0$, exact $p{=}0.0156$) with 16.7 GB less VRAM, and beating `SW-16K` (`45.00%`, 54/120) by **+7.50 pp**.
+- **Hybrid 35B-A3B (`PinQ` vs. No-`PinQ`):** Pinned Mode B (`dual_rescore`, `PinQ=True`) reaches **49.2%** (59/120, no significant gap to Full KV 47.5%, $p{=}0.8318$; **+16.7 pp** over `SW-16K` 32.5%, $p{=}0.00032$); truly prefix-free No-`PinQ` Mode B (`qprobe_rescore`, `PinQ=False`) reaches **43.3%** (52/120, **+10.8 pp** over `SW-16K`, $p{=}0.0192$), confirming `PinQ` adds +5.8 pp on hybrid GDN+GQA models.
+- **Cross-Architecture Pure-Transformer Flagship (`Qwen3-VL-32B-Instruct`, 64 full GQA layers, 0 GDN, vision tower dropped, LBv2 $n{=}120$):** Prefix-free No-`PinQ` Mode B (16K) reaches **52.50%** (63/120, `79.9 GiB` max / `70.3 GiB` mean peak), significantly beating **Full KV `46.67%`** (56/120, `96.6 GiB` max / `74.9 GiB` mean; McNemar $+7/-0$, exact $p{=}0.0156$) and improving over `SW-16K` (`45.00%`, 54/120; $p{=}0.093$).
 - **Zero-YaRN Beyond-Window Extrapolation & Native Finch 3-Upgrade Ablation (`Qwen3-32B`, native 256K, flat `68.3 GB` VRAM, unconfounded $M{=}256$ 2-Hop):**
   - **Compact RoPE** vs. Finch sparse position IDs at 512K (2× native): **100.0%** ($n{=}15$) vs. **0.0%** ($n{=}10$, H2 recall 30%); at 1M (4× native, $n{=}10$): **70.0%** (100% H1/H2 recall) vs. `0.0%` SW-16K.
   - **128-tok Page-Level** vs. Finch token-level (`page_size=1`): **100.0%** vs. `80.0%` (128K 2-Hop) and **27.02** vs. `24.66` (`AA-LCR-30`) at matched latency.
   - **Shadow GDN Restore** vs. unprotected GDN on Hybrid 9B (`AA-LCR-30`): **36.04** vs. `35.13`; wiping GDN mid-scan collapses H2 recall from `100%` → **13.3%** (`AA-LCR-30` `35.3` → **14.6**).
 
-### 2. Write-Time Mode A (`router_real.pt`, Zero-Shot) on **LongMemEval-120** (~120K Multi-Session Chats)
+### 2. Write-Time Mode A (`router_real.pt`, Zero-Shot) — Fair Matched 16K+Sink Audit on **LongMemEval-120**
 
-| Category ($n{=}20$ each) | 9B `SW-16K` | 9B `Router` (0 Retr.) | 9B `SW+BM25` | **9B `Router+BM25`** | 35B `SW-16K` | 35B `SW+BM25` | **35B `Router+BM25`** |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`knowledge-update`** | `10.0%` | **35.0%** | `40.0%` | **65.0%** (+25) | `10.0%` | `30.0%` | **60.0%** (+30) |
-| **`single-session-preference`** | `0.0%` | **15.0%** | `10.0%` | **30.0%** (3×) | `5.0%` | `5.0%` | **15.0%** (3×) |
-| **`single-session-user`** | `25.0%` | **40.0%** | `70.0%` | **75.0%** (+5) | `10.0%` | `55.0%` | **75.0%** (+20) |
-| **`multi-session`** | `10.0%` | `15.0%` | `25.0%` | **35.0%** (+10) | `0.0%` | `25.0%` | **35.0%** (+10) |
-| `temporal-reasoning` | `10.0%` | `5.0%` | `25.0%` | `20.0%` | `5.0%` | `20.0%` | **35.0%** (+15) |
-| `single-session-assistant` | `20.0%` | `20.0%` | **90.0%** | `85.0%` | `15.0%` | **95.0%** | `85.0%` |
-| **OVERALL ($n{=}120$)** | **`12.5%`** | **21.7%** (+9.2) | **`43.3%`** | **51.7%** (**+8.4 pp**) | **`7.5%`** | **`38.3%`** | **50.8%** (**+12.5 pp**) |
-| **Mean L2 KV Tokens** | `0` | **152.3** (0.13%) | `0` | **152.3** (0.13%) | `0` | `0` | **76.5** (0.06%) |
+| Model (Identical 72-tok Sink + True 16K Window) | `SW-16K` | `SW-16K + BM25` | `Router + BM25` |
+| :--- | :---: | :---: | :---: |
+| **Qwen3.5-9B (Hybrid)** | `20.8%` | `50.8%` | **51.7%** (`+0.9 pp`) |
+| **Qwen3.6-35B-A3B (Hybrid)** | `27.5%` | **52.5%** | `50.0%` (`-2.5 pp`) |
+| **Qwen3-VL-32B-Instruct (Pure-TF)** | `25.8%` | **51.7%** | `50.8%` (`-0.9 pp`) |
 
-> **Hybrid vs. Pure-Transformer Write-Time Boundary:** Replicating the exact 70% UltraChat distillation on pure-Transformer `Qwen3-32B` (0 GDN layers) yields `0/397` zero-VOI episodes and flat zero-shot LongMemEval-120 (`50.0% / 50.8% / 49.2%` across `106–171` L2 tokens vs. `51.7%` `SW+BM25`). While Mode B is architecture-agnostic, ultra-sparse Mode A (`<0.15%` L2) specifically synergizes with hybrid GDN background recurrence.
+> **Audit Correction (`v0.4.1`):** An earlier `v0.3.x` evaluation passed `update_l2=False` to `SW-16K`/`SW+BM25`, inadvertently truncating the baseline to 3,072 tokens without an attention sink. Under a strictly matched 16K+sink baseline above, `SW-16K + BM25` already reaches 50.8%–52.5% and adding ultra-sparse write-time L2 is neutral on LongMemEval-120; Mode A's clearest gains appear on unanchored implicit constraints where lexical retrieval fails (e.g., 48-case paired recovery DiD: `89.6%` vs `58.3%` lexical).
 
 ### 3. Additional Core Benchmarks (Scaling, Re-Reading & Multimodal)
 
