@@ -24,7 +24,7 @@ from typing import Any, Dict, List
 
 import torch
 
-from spillkv.qf_stream.backbone import HybridSpillBackbone
+from spillkv.qf_stream.backbone import SpillQwen35BMoEEngine
 from spillkv.qf_stream.engine import NeuralStreamingSession
 
 
@@ -68,7 +68,7 @@ def main() -> None:
     args = ap.parse_args()
 
     items = load_longbench_v2(args.pack, args.hf_dataset, args.n)
-    backbone = HybridSpillBackbone(args.model)
+    backbone = SpillQwen35BMoEEngine(args.model)
     sess = NeuralStreamingSession(backbone)
     tok = backbone.tok
 
