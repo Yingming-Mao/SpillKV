@@ -2,11 +2,11 @@
 
 ### *LLMs Can Forget, As Long As They Can Read Again.*
 
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(v2)-b31b1b.svg)](paper.pdf)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(v3)-b31b1b.svg)](paper.pdf)
 [![Weights](https://img.shields.io/badge/HuggingFace-SII--YmMao%2FSpillKV-yellow.svg)](https://huggingface.co/SII-YmMao/SpillKV)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-> **Update (Dec 2026):** Post-v2 public benchmark updates (**LongBench v2** 3-way matched comparison & **LongMemEval-120** zero-shot 9B/35B) and **real-data general write-time router weights** (`router_real.pt`, distilled from real multi-turn UltraChat dialogues) have been added; these results will be merged into arXiv v3.
+> **Update (v0.4.0 / arXiv v3):** Unified prefix-free `[Sink | L2 | L0]` cache layout (dropping `PinQ` by default), **Pure-Transformer flagship Qwen3-32B** LongBench v2 (`52.50%` vs `46.67%` Full KV, $p{=}0.0156$) + zero-YaRN 512K (`100%`) / 1M (`70%`) results, **Native Finch 3-upgrade ablations**, and **Hybrid vs. Pure-Transformer Mode A boundary** results added.
 
 <p align="center">
   <img src="assets/spillkv_architecture.png" alt="SpillKV Architecture: Recoverable Forgetting with Bounded Working Memory" width="100%"/>
@@ -33,7 +33,12 @@ SpillKV explores **Recoverable Forgetting** as an alternative to scaling GPU KV-
 | Code Repository Understanding | 12 | `33.3%` | `33.3%` | **50.0%** | `+0.0 pp` |
 | **OVERALL ($n{=}120$)** | **120** | **`32.5%`** (39/120) | **49.2%** (59/120) | **`47.5%`** (57/120) | **+16.7 pp** ($p{=}0.00032$) |
 
-- **Statistical parity with Full KV** (McNemar $+12/-10$, $p{=}0.8318$) while beating matched-memory `SW-16K` by **+16.7 pp** (McNemar $+25/-5$, $p{=}0.00032$). On longer `medium` items ($n{=}34$), Mode B reaches **44.1%** vs `35.3%` Full KV and `17.6%` `SW-16K`.
+- **Statistical parity with Full KV on Hybrid 35B** (McNemar $+12/-10$, $p{=}0.8318$) while beating matched-memory `SW-16K` by **+16.7 pp** (McNemar $+25/-5$, $p{=}0.00032$). On longer `medium` items ($n{=}34$), Mode B reaches **44.1%** vs `35.3%` Full KV and `17.6%` `SW-16K`.
+- **Cross-Architecture Pure-Transformer Flagship (`Qwen3-VL-32B-Instruct`, 64 full GQA layers, 0 GDN, 100% matched LBv2 $n{=}120$):** Unified prefix-free Mode B (16K) reaches **52.50%** (63/120, `79.9 GB` peak), significantly beating **Full KV `46.67%`** (56/120, `96.6 GB`; McNemar $+7/-0$, exact $p{=}0.0156$) with 16.7 GB less VRAM, and beating `SW-16K` (`45.00%`, 54/120) by **+7.50 pp**.
+- **Zero-YaRN Beyond-Window Extrapolation & Native Finch 3-Upgrade Ablation (`Qwen3-32B`, native 256K, flat `68.3 GB` VRAM, unconfounded $M{=}256$ 2-Hop):**
+  - **Compact RoPE** vs. Finch sparse position IDs at 512K (2× native): **100.0%** ($n{=}15$) vs. **0.0%** ($n{=}10$, H2 recall 30%); at 1M (4× native, $n{=}10$): **70.0%** (100% H1/H2 recall) vs. `0.0%` SW-16K.
+  - **128-tok Page-Level** vs. Finch token-level (`page_size=1`): **100.0%** vs. `80.0%` (128K 2-Hop) and **27.02** vs. `24.66` (`AA-LCR-30`) at matched latency.
+  - **Shadow GDN Restore** vs. unprotected GDN on Hybrid 9B (`AA-LCR-30`): **36.04** vs. `35.13`; wiping GDN mid-scan collapses H2 recall from `100%` → **13.3%** (`AA-LCR-30` `35.3` → **14.6**).
 
 ### 2. Write-Time Mode A (`router_real.pt`, Zero-Shot) on **LongMemEval-120** (~120K Multi-Session Chats)
 
@@ -47,6 +52,8 @@ SpillKV explores **Recoverable Forgetting** as an alternative to scaling GPU KV-
 | `single-session-assistant` | `20.0%` | `20.0%` | **90.0%** | `85.0%` | `15.0%` | **95.0%** | `85.0%` |
 | **OVERALL ($n{=}120$)** | **`12.5%`** | **21.7%** (+9.2) | **`43.3%`** | **51.7%** (**+8.4 pp**) | **`7.5%`** | **`38.3%`** | **50.8%** (**+12.5 pp**) |
 | **Mean L2 KV Tokens** | `0` | **152.3** (0.13%) | `0` | **152.3** (0.13%) | `0` | `0` | **76.5** (0.06%) |
+
+> **Hybrid vs. Pure-Transformer Write-Time Boundary:** Replicating the exact 70% UltraChat distillation on pure-Transformer `Qwen3-32B` (0 GDN layers) yields `0/397` zero-VOI episodes and flat zero-shot LongMemEval-120 (`50.0% / 50.8% / 49.2%` across `106–171` L2 tokens vs. `51.7%` `SW+BM25`). While Mode B is architecture-agnostic, ultra-sparse Mode A (`<0.15%` L2) specifically synergizes with hybrid GDN background recurrence.
 
 ### 3. Additional Core Benchmarks (Scaling, Re-Reading & Multimodal)
 

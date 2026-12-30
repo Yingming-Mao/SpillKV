@@ -101,7 +101,7 @@ def main() -> None:
         if args.arm == "mode_b_16k":
             sess.stream_read_document(
                 sys_ids=sys_ids, ctx_ids=ctx_ids, query_text=q,
-                scorer="dual_rescore", pin_query=True,
+                scorer="qprobe_rescore", pin_query=False,
                 page_size=128, chunk_size=args.chunk_size,
                 max_l2_toks=args.l2_toks, include_l2_in_probe=True,
             )
